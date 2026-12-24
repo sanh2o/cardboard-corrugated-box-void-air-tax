@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>E-Commerce Box Void-Air Tax</title>
+<meta name="description" content="How many extra delivery trucks run every day simply because e-commerce boxes are mostly empty air?">
+<meta property="og:title" content="E-Commerce Box Void-Air Tax">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #320 · Supply-chain ghosts & chokepoints · WarehouseSim · GLOBAL / US / EU / IN</div>
+  <h1>How many extra delivery trucks run every day simply because e-commerce boxes are mostly empty air?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Delivery trucks required per 100 m³ of actual product volume</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Standard 100 m³ box truck cubes out long before hitting weight limits when parcels ship half-empty.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Packing efficiency regimes across retail</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { truckMultiplier } from './js/model.js';
+renderChrome({ brandMain: "45% Empty Air", brandSub: "Parcel Cube-Out & Cardboard Audit", repo: "https://github.com/sanh2o/cardboard-corrugated-box-void-air-tax", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.regimes.map(r=>({...r,mult:truckMultiplier(r.void_pct/100)}));
+document.getElementById('thesis').innerHTML = `Truck volume follows a cruel asymptote: <strong>1 ÷ (1 − void)</strong>. At typical e-commerce <strong>45% empty air</strong>, carriers haul <strong>${rows[2].mult.toFixed(2)}×</strong> the actual product cube — and at 60% void, every 2 trucks of goods turn into <strong>5 trucks on the highway</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>${rows[0].mult.toFixed(2)}×</b><span>Flat-pack (12% void)</span></div><div class="kpi good"><b>${rows[1].mult.toFixed(2)}×</b><span>Box-on-demand (20%)</span></div><div class="kpi warn"><b>${rows[2].mult.toFixed(2)}×</b><span>E-com avg (45%)</span></div><div class="kpi warn"><b>${rows[3].mult.toFixed(2)}×</b><span>Oversized (60%)</span></div>`;
+const W=680, H=195, sx=scale(0, 2.9, 225, W-70);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+rows.forEach((r,i)=>{const y=18+i*42;text(g,217,y+17,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:225,y:y+2,width:sx(r.mult)-225,height:24,rx:3,fill:r.void_pct>=45?COL.terra:COL.teal},g);text(g,sx(r.mult)+6,y+18,`${r.mult.toFixed(2)}× trucks`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>${r.note}`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Packing Regime</th><th class="num">Void Air</th><th class="num">Truck Mult</th><th>Example</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">${r.void_pct}%</td><td class="num">${r.mult.toFixed(2)}×</td><td>${r.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>

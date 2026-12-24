@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { truckMultiplier, trucksNeeded } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('4 packing regimes listed', () => assert.equal(data.regimes.length, 4));
+test('0% void gives multiplier 1.0', () => assert.equal(truckMultiplier(0), 1));
+test('50% void doubles required trucks', () => assert.equal(truckMultiplier(0.5), 2));
+test('45% void yields ~1.82x trucks', () => assert.ok(Math.abs(truckMultiplier(0.45) - 1.818) < 0.01));
+test('60% void yields 2.5x trucks', () => assert.equal(truckMultiplier(0.6), 2.5));
+test('multiplier strictly increases with voidFrac', () => assert.ok(truckMultiplier(0.6) > truckMultiplier(0.4) && truckMultiplier(0.4) > truckMultiplier(0.2)));
+test('200 m3 at 0% void fills 4x 50 m3 trucks', () => assert.equal(trucksNeeded(200, 0, 50), 4));
+test('200 m3 at 50% void needs 8x 50 m3 trucks', () => assert.equal(trucksNeeded(200, 0.5, 50), 8));
+test('200 m3 at 45% void needs 8 trucks', () => assert.equal(trucksNeeded(200, 0.45, 50), 8));
+test('zero product requires zero trucks', () => assert.equal(trucksNeeded(0, 0.5, 50), 0));
+test('larger trucks reduce count', () => assert.ok(trucksNeeded(200, 0.45, 100) < trucksNeeded(200, 0.45, 50)));
+test('regimes sorted ascending by void_pct', () => { for(let i=0;i<3;i++) assert.ok(data.regimes[i].void_pct < data.regimes[i+1].void_pct); });
